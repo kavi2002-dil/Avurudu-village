@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>🎊 සිංහල අලුත් අවුරුදු ගම – Virtual Avurudu Village</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+/* ═══════════════════════════════════
+   TOKENS
+═══════════════════════════════════ */
+:root{
+  --gold:#F5A623;
+  --gold2:#FFD166;
+  --gold3:#FFF3CD;
+  --red:#C0392B;
+  --red2:#E74C3C;
+  --green:#1A7A4A;
+  --green2:#27AE60;
+  --green3:#D5F5E3;
+  --sky:#4A90D9;
+  --sky2:#87CEEB;
+  --brown:#8B4513;
+  --brown2:#A0522D;
+  --cream:#FFF8E7;
+  --white:#FFFFFF;
+  --shadow:0 8px 32px rgba(0,0,0,.18);
+  --shadow2:0 4px 16px rgba(0,0,0,.12);
+  --r:20px;
+  --r2:28px;
+  --trans:.3s cubic-bezier(.4,0,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background:#1a4a1a;
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E🌺%3C/text%3E%3C/svg%3E") 12 12,auto;
+}
+
+/* ═══════════════════════════════════
+   VILLAGE BACKGROUND (CSS-drawn)
+═══════════════════════════════════ */
+#village-bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:linear-gradient(180deg,
+    #87CEEB 0%, #B0E0FF 25%,
+    #90EE90 55%, #4a8c2a 70%,
+    #3a6e1e 100%
+  );
+}
+
+/* Sun */
+#village-bg::before{
+  content:'☀️';
+  position:absolute;top:5%;right:8%;
+  font-size:clamp(3rem,8vw,6rem);
+  filter:drop-shadow(0 0 30px rgba(255,200,0,.8));
+  animation:sunFloat 6s ease-in-out infinite;
+}
+@keyframes sunFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-12px) rotate(5deg)}}
+
+/* Clouds */
+.cloud{
+  position:absolute;top:8%;
+  font-size:clamp(2rem,5vw,4rem);
+  opacity:.85;animation:cloudDrift linear infinite;
+  pointer-events:none;
+}
+.c1{left:-10%;animation-duration:40s;top:6%}
+.c2{left:30%;animation-duration:55s;top:12%;font-size:clamp(1.5rem,4vw,3rem)}
+.c3{left:60%;animation-duration:48s;top:4%}
+.c4{left:80%;animation-duration:35s;top:14%;font-size:clamp(1.2rem,3vw,2.5rem)}
+@keyframes cloudDrift{from{transform:translateX(0)}to{transform:translateX(110vw)}}
+
+/* Ground layer */
+.ground{
+  position:absolute;bottom:0;left:0;right:0;height:45%;
+  background:linear-gradient(180deg,#5a9e35 0%,#4a8c2a 30%,#3a6e1e 100%);
+  border-radius:60% 60% 0 0 / 20% 20% 0 0;
+}
+
+/* Paddy field rows */
+.paddy{
+  position:absolute;bottom:28%;left:5%;right:5%;height:18%;
+  background:repeating-linear-gradient(90deg,
+    rgba(0,100,0,.4) 0px,rgba(0,100,0,.4) 4px,
+    rgba(100,200,50,.3) 4px,rgba(100,200,50,.3) 12px
+  );
+  border-radius:50%;
+  opacity:.7;
+}
+
+/* Trees */
+.tree{position:absolute;bottom:28%;font-size:clamp(2.5rem,5vw,5rem);pointer-events:none;animation:treeSway 3s ease-in-out infinite}
+.t1{left:2%}
+.t2{left:8%;font-size:clamp(3rem,6vw,6rem);animation-delay:.5s}
+.t3{right:4%;animation-delay:1s}
+.t4{right:10%;font-size:clamp(3.5rem,7vw,7rem);animation-delay:1.5s}
+.t5{left:18%;font-size:clamp(2rem,4vw,4rem);animation-delay:.8s}
+.t6{right:20%;font-size:clamp(2rem,4vw,4rem);animation-delay:1.2s}
+@keyframes treeSway{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-4px)}}
+
+/* Village huts */
+.hut{position:absolute;bottom:30%;font-size:clamp(2rem,4.5vw,4.5rem);pointer-events:none;filter:drop-shadow(2px 4px 6px rgba(0,0,0,.3))}
+.h1{left:25%}
+.h2{right:25%}
+.h3{left:45%;bottom:32%;font-size:clamp(2.5rem,5vw,5rem)}
+
+/* Gokkola decorations */
+.gokkola{
+  position:absolute;top:0;font-size:clamp(1rem,2.5vw,2rem);
+  animation:gokkolaSway 2.5s ease-in-out infinite;pointer-events:none;
+}
+.g1{left:5%;animation-delay:0s}
+.g2{left:15%;animation-delay:.3s}
+.g3{left:25%;animation-delay:.6s}
+.g4{right:5%;animation-delay:.2s}
+.g5{right:15%;animation-delay:.5s}
+.g6{right:25%;animation-delay:.8s}
+.g7{left:50%;transform:translateX(-50%);animation-delay:.4s}
+@keyframes gokkolaSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+
+/* Butterflies & birds */
+.flyer{position:absolute;font-size:1.2rem;animation:fly linear infinite;pointer-events:none;opacity:.8}
+.f1{top:20%;left:0;animation-duration:12s}
+.f2{top:35%;right:0;animation-duration:18s;animation-direction:reverse}
+.f3{top:15%;left:20%;animation-duration:15s;animation-delay:3s}
+@keyframes fly{0%{transform:translateX(-100px) translateY(0)}25%{transform:translateX(25vw) translateY(-20px)}50%{transform:translateX(50vw) translateY(10px)}75%{transform:translateX(75vw) translateY(-15px)}100%{transform:translateX(110vw) translateY(0)}}
+
+/* Parallax layers */
+#layer-sky{position:absolute;inset:0;transition:transform .1s linear}
+#layer-mid{position:absolute;inset:0;transition:transform .08s linear}
+#layer-fore{position:absolute;inset:0;transition:transform .05s linear}
+
+/* ═══════════════════════════════════
+   HEADER
+═══════════════════════════════════ */
+.site-header{
+  position:relative;z-index:10;
+  text-align:center;
+  padding:clamp(16px,4vw,32px) 20px clamp(12px,3vw,24px);
+}
+.header-inner{
+  display:inline-block;
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(20px);
+  border:2px solid rgba(255,200,50,.4);
+  border-radius:var(--r2);
+  padding:clamp(12px,3vw,24px) clamp(20px,5vw,48px);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.header-flags{font-size:clamp(1.2rem,3vw,2rem);letter-spacing:6px;margin-bottom:6px}
+.site-title{
+  font-family:'Yatra One',cursive;
+  font-size:clamp(1.6rem,6vw,3.6rem);
+  color:var(--gold2);
+  text-shadow:0 2px 12px rgba(0,0,0,.4),0 0 40px rgba(255,200,0,.3);
+  line-height:1.1;margin-bottom:4px;
+  letter-spacing:1px;
+}
+.site-sub{
+  font-size:clamp(.75rem,2vw,1rem);
+  color:rgba(255,255,255,.9);
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;
+}
+.header-deco{font-size:clamp(1rem,2.5vw,1.8rem);margin-top:8px;letter-spacing:8px}
+
+/* ═══════════════════════════════════
+   VILLAGE MAP / GAME GRID
+═══════════════════════════════════ */
+.village-map{
+  position:relative;z-index:10;
+  max-width:1100px;margin:0 auto;
+  padding:0 clamp(12px,3vw,24px) clamp(24px,5vw,48px);
+}
+.map-title{
+  text-align:center;
+  font-family:'Yatra One',cursive;
+  font-size:clamp(1rem,3vw,1.6rem);
+  color:var(--gold2);
+  text-shadow:0 2px 8px rgba(0,0,0,.5);
+  margin-bottom:clamp(14px,3vw,24px);
+  letter-spacing:1px;
+}
+.games-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(clamp(130px,20vw,180px),1fr));
+  gap:clamp(10px,2vw,18px);
+}
+
+/* ── GAME CARD ── */
+.game-card{
+  background:rgba(255,255,255,.13);
+  backdrop-filter:blur(16px);
+  border:2px solid rgba(255,200,50,.3);
+  border-radius:var(--r);
+  padding:clamp(14px,2.5vw,22px) clamp(10px,2vw,16px);
+  text-align:center;cursor:pointer;
+  transition:all var(--trans);
+  position:relative;overflow:hidden;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,.15);
+  animation:cardIn .5s ease both;
+}
+.game-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,200,50,.15),rgba(255,100,50,.1));
+  opacity:0;transition:opacity var(--trans);border-radius:calc(var(--r) - 2px);
+}
+.game-card:hover{
+  transform:translateY(-6px) scale(1.03);
+  border-color:var(--gold2);
+  box-shadow:0 16px 40px rgba(0,0,0,.3),0 0 20px rgba(255,200,0,.3);
+}
+.game-card:hover::before{opacity:1}
+.game-card:active{transform:translateY(-2px) scale(.99)}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+.game-icon{
+  font-size:clamp(2.2rem,5vw,3.2rem);
+  margin-bottom:8px;display:block;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.3));
+  transition:transform var(--trans);
+}
+.game-card:hover .game-icon{transform:scale(1.15) rotate(-5deg)}
+.game-name{
+  font-family:'Yatra One',cursive;
+  font-size:clamp(.75rem,2vw,1rem);
+  color:#fff;line-height:1.2;
+  text-shadow:0 1px 4px rgba(0,0,0,.5);
+  margin-bottom:3px;
+}
+.game-name-si{
+  font-size:clamp(.62rem,1.5vw,.82rem);
+  color:var(--gold2);font-weight:800;
+  text-shadow:0 1px 3px rgba(0,0,0,.4);
+}
+.game-tag{
+  display:inline-block;margin-top:6px;
+  font-size:.6rem;font-weight:800;letter-spacing:.8px;
+  background:rgba(255,200,50,.2);border:1px solid rgba(255,200,50,.4);
+  color:var(--gold2);border-radius:20px;padding:2px 8px;text-transform:uppercase;
+}
+
+/* ═══════════════════════════════════
+   MODAL BASE
+═══════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(10,30,10,.75);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
+}
+.modal-overlay.hidden{display:none}
+.modal-box{
+  background:var(--cream);
+  border-radius:var(--r2);
+  width:100%;max-width:480px;
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 2px rgba(255,200,50,.4);
+  animation:modalIn .4s cubic-bezier(.34,1.3,.64,1) both;
+  overflow:hidden;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.85) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+.modal-top{
+  background:linear-gradient(135deg,var(--red) 0%,#8B0000 100%);
+  padding:20px 24px 16px;text-align:center;
+  border-bottom:4px solid var(--gold2);
+  position:relative;overflow:hidden;
+}
+.modal-top::before{
+  content:'🌺 🌺 🌺 🌺 🌺';
+  position:absolute;bottom:-8px;left:0;right:0;
+  font-size:1.4rem;letter-spacing:4px;opacity:.3;
+}
+.modal-emoji{font-size:2.8rem;display:block;margin-bottom:6px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.modal-title{
+  font-family:'Yatra One',cursive;
+  font-size:clamp(1.2rem,4vw,1.7rem);
+  color:var(--gold2);
+  text-shadow:0 2px 8px rgba(0,0,0,.4);
+  line-height:1.2;
+}
+.modal-sub{font-size:.8rem;color:rgba(255,255,255,.8);margin-top:4px;font-weight:600}
+.modal-body{padding:24px}
+
+.fg{margin-bottom:16px}
+.fg label{
+  display:block;font-size:.8rem;font-weight:800;
+  color:var(--brown2);margin-bottom:6px;letter-spacing:.3px;
+}
+.fg input,.fg select{
+  width:100%;padding:12px 14px;
+  border:2px solid rgba(139,69,19,.2);border-radius:12px;
+  font-family:'Nunito',sans-serif;font-size:.92rem;
+  color:#2c1810;background:#fff;outline:none;
+  transition:border-color var(--trans),box-shadow var(--trans);
+  appearance:none;-webkit-appearance:none;
+}
+.fg input:focus,.fg select:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(245,166,35,.2);
+}
+.sel-wrap{position:relative}
+.sel-wrap::after{
+  content:'▼';position:absolute;right:14px;top:50%;
+  transform:translateY(-50%);font-size:.6rem;color:var(--brown2);pointer-events:none;
+}
+
+.modal-btn{
+  width:100%;padding:14px;border:none;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  color:#fff;font-family:'Yatra One',cursive;
+  font-size:1.1rem;cursor:pointer;
+  box-shadow:0 6px 20px rgba(192,57,43,.35);
+  transition:all var(--trans);position:relative;overflow:hidden;
+}
+.modal-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--gold),#ff8c00);
+  opacity:0;transition:opacity var(--trans);
+}
+.modal-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(192,57,43,.45)}
+.modal-btn:hover::after{opacity:1}
+.modal-btn span{position:relative;z-index:1}
+
+/* ═══════════════════════════════════
+   GAME MODAL (full screen)
+═══════════════════════════════════ */
+#game-modal .modal-box{
+  max-width:560px;max-height:92vh;overflow-y:auto;
+}
+.game-modal-header{
+  background:linear-gradient(135deg,var(--green) 0%,var(--green2) 100%);
+  padding:20px 24px;text-align:center;
+  border-bottom:4px solid var(--gold2);
+  position:relative;
+}
+.gm-close{
+  position:absolute;top:12px;right:14px;
+  background:rgba(255,255,255,.2);border:none;
+  color:#fff;border-radius:50%;width:34px;height:34px;
+  font-size:1.1rem;cursor:pointer;transition:all var(--trans);
+  display:flex;align-items:center;justify-content:center;
+}
+.gm-close:hover{background:rgba(255,255,255,.35);transform:rotate(90deg)}
+.gm-icon{font-size:3.5rem;display:block;margin-bottom:8px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
+.gm-title{font-family:'Yatra One',cursive;font-size:1.6rem;color:var(--gold2);text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.gm-si{font-size:.85rem;color:rgba(255,255,255,.85);font-weight:700;margin-top:2px}
+.game-body{padding:22px}
+.game-desc{
+  background:rgba(26,122,74,.08);border:2px solid rgba(26,122,74,.15);
+  border-radius:14px;padding:14px;margin-bottom:16px;
+  font-size:.88rem;color:#2c3e50;line-height:1.65;
+}
+.game-desc strong{color:var(--green);font-weight:800}
+
+/* ── Score board ── */
+.score-row{display:flex;gap:10px;margin-bottom:16px}
+.score-box{
+  flex:1;text-align:center;
+  background:linear-gradient(135deg,rgba(26,122,74,.1),rgba(39,174,96,.08));
+  border:2px solid rgba(26,122,74,.2);border-radius:14px;padding:12px 8px;
+}
+.score-box .sv{font-family:'Yatra One',cursive;font-size:1.6rem;color:var(--green);line-height:1}
+.score-box .sl{font-size:.65rem;font-weight:800;color:var(--brown2);letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+
+/* ── Game: Kana Muttiya ── */
+.kana-area{text-align:center;padding:16px 0}
+.kana-pot{
+  font-size:6rem;cursor:pointer;display:inline-block;
+  transition:all .15s;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3));
+  animation:potSway 1s ease-in-out infinite;
+  user-select:none;
+}
+.kana-pot.blindfolded{filter:blur(3px) drop-shadow(0 8px 16px rgba(0,0,0,.3))}
+@keyframes potSway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.kana-stick{
+  font-size:2.5rem;cursor:pointer;display:inline-block;
+  margin:0 8px;user-select:none;
+  transition:transform .1s;
+}
+.kana-stick:hover{transform:scale(1.2)}
+.hit-msg{
+  font-size:1.1rem;font-weight:800;color:var(--green);
+  min-height:28px;margin-top:8px;
+  animation:hitPop .3s ease;
+}
+@keyframes hitPop{0%{transform:scale(1.4)}100%{transform:scale(1)}}
+.kana-controls{display:flex;justify-content:center;gap:12px;margin-top:12px}
+.dir-btn{
+  background:linear-gradient(135deg,var(--gold),#ff8c00);
+  border:none;border-radius:12px;padding:10px 20px;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;
+  color:#fff;cursor:pointer;transition:all var(--trans);
+  box-shadow:0 4px 12px rgba(245,166,35,.35);
+}
+.dir-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(245,166,35,.45)}
+
+/* ── Game: Kotta Pora ── */
+.kotta-area{text-align:center;padding:10px 0}
+.pole-visual{font-size:3rem;margin:8px 0;letter-spacing:8px}
+.fighter{
+  font-size:3.5rem;display:inline-block;cursor:pointer;
+  transition:all .2s;user-select:none;
+}
+.fighter.shake{animation:shake .2s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-10deg)}75%{transform:translateX(8px) rotate(10deg)}}
+.kotta-hp{
+  display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0;
+}
+.hp-bar-wrap{flex:1;background:#e0e0e0;border-radius:20px;height:14px;overflow:hidden;border:2px solid rgba(0,0,0,.1)}
+.hp-bar{height:100%;border-radius:20px;transition:width .3s ease;background:linear-gradient(90deg,#e74c3c,#c0392b)}
+.hp-label{font-size:.7rem;font-weight:800;color:var(--brown2);width:40px;text-align:center}
+
+/* ── Game: Lissana Gaha ── */
+.lissana-area{text-align:center;padding:8px 0}
+.pole-container{position:relative;display:inline-block;margin:0 auto}
+.pole{font-size:1.5rem;line-height:.9;letter-spacing:-2px;display:block;color:#8B4513}
+.climber{
+  font-size:2rem;display:block;
+  transition:transform .3s ease;
+  position:relative;
+}
+.flag-prize{font-size:2.5rem}
+.climb-btn{
+  background:linear-gradient(135deg,var(--brown),var(--brown2));
+  border:none;border-radius:14px;padding:12px 28px;
+  font-family:'Yatra One',cursive;font-size:1.05rem;color:var(--gold2);
+  cursor:pointer;transition:all var(--trans);
+  box-shadow:0 4px 14px rgba(139,69,19,.35);margin-top:10px;
+}
+.climb-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(139,69,19,.45)}
+.climb-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.pole-track{
+  width:40px;margin:0 auto;
+  background:repeating-linear-gradient(180deg,#8B4513 0,#8B4513 8px,#A0522D 8px,#A0522D 16px);
+  border-radius:8px;position:relative;
+  box-shadow:2px 0 8px rgba(0,0,0,.3);
+}
+
+/* ── Game: Aliyata Asa ── */
+.aliya-area{text-align:center;padding:10px 0}
+.elephant-wrap{position:relative;display:inline-block}
+.elephant-big{font-size:7rem;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3))}
+.eye-drop{
+  position:absolute;
+  font-size:1.8rem;cursor:pointer;
+  animation:eyeFloat 2s ease-in-out infinite;
+  user-select:none;
+}
+.eye-drop.eye-correct{animation:eyeCorrect .5s ease forwards}
+@keyframes eyeFloat{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}50%{transform:translate(-50%,-60%) rotate(5deg)}}
+@keyframes eyeCorrect{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.5)}100%{transform:translate(-50%,-50%) scale(.8) rotate(360deg)}}
+.eye-options{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.eye-opt{
+  font-size:2rem;cursor:pointer;
+  background:rgba(255,255,255,.6);border:2px solid transparent;
+  border-radius:12px;padding:6px 10px;transition:all var(--trans);
+  user-select:none;
+}
+.eye-opt:hover{border-color:var(--gold);transform:scale(1.1)}
+.eye-opt.correct{border-color:var(--green2);background:rgba(39,174,96,.15)}
+.eye-opt.wrong{border-color:var(--red2);background:rgba(231,76,60,.15);animation:wrongShake .3s ease}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ── Game: Banis Kema ── */
+.banis-area{text-align:center;padding:10px 0}
+.banis-bun{
+  font-size:5rem;display:inline-block;cursor:pointer;
+  transition:transform .1s;filter:drop-shadow(0 6px 12px rgba(0,0,0,.3));
+  user-select:none;
+  animation:bunSwing 1.5s ease-in-out infinite;
+}
+@keyframes bunSwing{0%,100%{transform:rotate(-10deg) translateY(0)}50%{transform:rotate(10deg) translateY(-8px)}}
+.banis-bun:active{transform:scale(.9)}
+.bite-bar{
+  height:20px;background:#e0e0e0;border-radius:20px;
+  overflow:hidden;border:2px solid rgba(0,0,0,.1);margin:10px 0;
+}
+.bite-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,var(--gold),#ff8c00);transition:width .2s ease}
+.bite-count{font-size:.8rem;font-weight:800;color:var(--brown2)}
+
+/* ── Game: Kamba Adeema ── */
+.kamba-area{text-align:center;padding:10px 0}
+.rope-visual{
+  font-size:1.4rem;word-break:break-all;line-height:1.4;
+  letter-spacing:2px;cursor:pointer;user-select:none;
+  transition:all .1s;
+}
+.ribbon{
+  display:inline-block;font-size:2rem;
+  transition:transform .2s ease;
+}
+.team-display{display:flex;gap:12px;justify-content:center;margin-top:10px}
+.team-box{
+  flex:1;background:rgba(255,255,255,.6);border-radius:14px;padding:10px;
+  border:2px solid rgba(0,0,0,.1);
+}
+.team-name{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.team-score{font-family:'Yatra One',cursive;font-size:1.8rem;color:var(--green)}
+.pull-btn{
+  background:linear-gradient(135deg,var(--sky),#2980b9);
+  border:none;border-radius:14px;padding:12px 32px;
+  font-family:'Yatra One',cursive;font-size:1.05rem;color:#fff;
+  cursor:pointer;transition:all var(--trans);
+  box-shadow:0 4px 14px rgba(74,144,217,.35);margin-top:10px;
+}
+.pull-btn:hover{transform:translateY(-2px)}
+
+/* ── Game: Raban ── */
+.raban-area{text-align:center;padding:10px 0}
+.raban-drum{
+  font-size:7rem;display:inline-block;cursor:pointer;
+  transition:transform .08s;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3));
+  user-select:none;
+}
+.raban-drum:active{transform:scale(.92) rotate(3deg)}
+.beat-visual{min-height:40px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;padding:4px}
+.beat-note{font-size:1.4rem;animation:noteFloat .8s ease forwards;pointer-events:none}
+@keyframes noteFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-40px) scale(.5)}}
+.beat-pattern{font-size:.8rem;font-weight:800;color:var(--brown2);margin-top:6px;letter-spacing:4px}
+
+/* ── Game: Pancha ── */
+.pancha-area{padding:10px 0}
+.pancha-board{
+  background:linear-gradient(135deg,#8B4513,#A0522D);
+  border-radius:var(--r);padding:16px;
+  box-shadow:inset 0 4px 12px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  border:3px solid var(--gold);
+}
+.pancha-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin-bottom:12px;
+}
+.p-cell{
+  background:rgba(255,255,255,.1);border-radius:10px;
+  padding:8px;text-align:center;min-height:48px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;transition:all .2s;
+  border:1px solid rgba(255,255,255,.15);
+}
+.p-cell.active{background:rgba(255,200,50,.2);border-color:var(--gold2)}
+.pancha-roll{
+  background:linear-gradient(135deg,var(--gold),#ff8c00);
+  border:none;border-radius:14px;padding:12px 24px;
+  font-family:'Yatra One',cursive;font-size:1.05rem;color:#fff;
+  cursor:pointer;transition:all var(--trans);width:100%;
+  box-shadow:0 4px 14px rgba(245,166,35,.35);
+}
+.pancha-roll:hover{transform:translateY(-2px)}
+
+/* ── Game: Quiz ── */
+.quiz-area{padding:8px 0}
+.quiz-q{
+  background:rgba(26,122,74,.1);border-radius:14px;
+  padding:14px;margin-bottom:14px;
+  font-size:.92rem;color:#2c3e50;font-weight:700;line-height:1.5;
+  border-left:4px solid var(--green2);
+}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opt{
+  background:rgba(255,255,255,.7);border:2px solid rgba(0,0,0,.1);
+  border-radius:12px;padding:11px 14px;cursor:pointer;
+  font-size:.88rem;font-weight:700;color:#2c3e50;
+  transition:all var(--trans);text-align:left;
+}
+.quiz-opt:hover{border-color:var(--gold);background:rgba(255,200,50,.1);transform:translateX(4px)}
+.quiz-opt.correct{border-color:var(--green2);background:rgba(39,174,96,.15);color:var(--green)}
+.quiz-opt.wrong{border-color:var(--red2);background:rgba(231,76,60,.1);color:var(--red2)}
+.quiz-next{
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  border:none;border-radius:14px;padding:12px 24px;
+  font-family:'Yatra One',cursive;font-size:1.05rem;color:#fff;
+  cursor:pointer;transition:all var(--trans);margin-top:10px;
+  box-shadow:0 4px 14px rgba(26,122,74,.35);
+}
+.quiz-next:hover{transform:translateY(-2px)}
+
+/* ── Game: Onchilla ── */
+.onchilla-area{text-align:center;padding:8px 0}
+.swing-wrap{position:relative;display:inline-block}
+.swing-rope-l,.swing-rope-r{
+  position:absolute;top:0;
+  width:4px;background:linear-gradient(180deg,#8B4513,#A0522D);
+  border-radius:4px;height:80px;
+}
+.swing-rope-l{left:25%}
+.swing-rope-r{right:25%}
+.swing-seat{
+  margin-top:75px;
+  background:linear-gradient(135deg,#8B4513,#A0522D);
+  border-radius:12px;padding:6px 20px;
+  display:inline-block;position:relative;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.swinger{font-size:3rem;animation:onchillaSwing 2s ease-in-out infinite}
+.swing-wrap{animation:swingWrap 2s ease-in-out infinite}
+@keyframes swingWrap{0%,100%{transform:rotate(-18deg);transform-origin:top center}50%{transform:rotate(18deg);transform-origin:top center}}
+.swing-btn{
+  background:linear-gradient(135deg,#ff8c00,#e67e22);
+  border:none;border-radius:14px;padding:12px 28px;
+  font-family:'Yatra One',cursive;font-size:1.05rem;color:#fff;
+  cursor:pointer;transition:all var(--trans);
+  box-shadow:0 4px 14px rgba(255,140,0,.35);margin-top:16px;
+}
+.swing-btn:hover{transform:translateY(-2px)}
+
+/* ═══════════════════════════════════
+   GAME RESULT
+═══════════════════════════════════ */
+.game-result{
+  text-align:center;padding:16px;
+  animation:fadeUp .4s ease both;
+}
+.result-icon{font-size:4rem;margin-bottom:8px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.3))}
+.result-title{
+  font-family:'Yatra One',cursive;
+  font-size:1.5rem;margin-bottom:6px;
+}
+.result-title.win{color:var(--green)}
+.result-title.lose{color:var(--red2)}
+.result-msg{font-size:.88rem;color:#555;line-height:1.6;margin-bottom:14px}
+.play-again{
+  background:linear-gradient(135deg,var(--gold),#ff8c00);
+  border:none;border-radius:14px;padding:12px 28px;
+  font-family:'Yatra One',cursive;font-size:1.05rem;color:#fff;
+  cursor:pointer;transition:all var(--trans);
+  box-shadow:0 4px 14px rgba(245,166,35,.35);
+}
+.play-again:hover{transform:translateY(-2px)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════
+   SCORE BOARD MODAL
+═══════════════════════════════════ */
+.scoreboard-fab{
+  position:fixed;bottom:24px;right:20px;z-index:400;
+  background:linear-gradient(135deg,var(--gold),#ff8c00);
+  border:none;border-radius:50%;width:56px;height:56px;
+  font-size:1.5rem;cursor:pointer;
+  box-shadow:0 6px 24px rgba(245,166,35,.45);
+  transition:all var(--trans);display:flex;align-items:center;justify-content:center;
+}
+.scoreboard-fab:hover{transform:translateY(-4px) scale(1.08)}
+
+/* ═══════════════════════════════════
+   TOAST NOTIFICATIONS
+═══════════════════════════════════ */
+#toast-zone{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  z-index:600;display:flex;flex-direction:column;gap:6px;align-items:center;
+  width:calc(100% - 32px);max-width:360px;pointer-events:none;
+}
+.toast{
+  background:rgba(10,40,10,.92);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,200,50,.35);
+  border-radius:50px;padding:10px 18px;
+  display:flex;align-items:center;gap:8px;
+  font-size:.76rem;font-weight:700;color:#fff;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  animation:toastIn .4s cubic-bezier(.34,1.2,.64,1) both;
+  width:100%;
+}
+.toast.out{animation:toastOut .3s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.9)}}
+.t-dot{width:8px;height:8px;border-radius:50%;background:var(--green2);flex-shrink:0;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.t-ico{font-size:.9rem;flex-shrink:0}
+.t-txt{flex:1;line-height:1.3}
+.t-num{color:var(--gold2);font-family:'Yatra One',cursive}
+
+/* ═══════════════════════════════════
+   PLAYER INFO BAR
+═══════════════════════════════════ */
+.player-bar{
+  position:fixed;top:70px;right:12px;z-index:300;
+  background:rgba(10,40,10,.88);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(255,200,50,.3);
+  border-radius:16px;padding:10px 14px;
+  font-size:.75rem;color:#fff;
+  box-shadow:var(--shadow2);
+  display:none;
+  max-width:160px;
+}
+.player-bar.show{display:block;animation:fadeUp .4s ease both}
+.pb-name{font-family:'Yatra One',cursive;font-size:.95rem;color:var(--gold2);margin-bottom:4px}
+.pb-score{display:flex;align-items:center;gap:4px}
+.pb-score span{color:var(--green2);font-weight:800;font-size:.9rem}
+
+/* ═══════════════════════════════════
+   FOOTER
+═══════════════════════════════════ */
+.site-footer{
+  position:relative;z-index:10;
+  text-align:center;padding:20px;
+  font-size:.72rem;color:rgba(255,255,255,.4);
+  letter-spacing:.5px;line-height:1.8;
+}
+
+/* ═══════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════ */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.2)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+
+/* ═══════════════════════════════════
+   UTILITY
+═══════════════════════════════════ */
+.hidden{display:none!important}
+.text-center{text-align:center}
+.mt8{margin-top:8px}
+.mt12{margin-top:12px}
+.green-txt{color:var(--green);font-weight:800}
+.gold-txt{color:var(--gold);font-weight:800}
+
+@media(max-width:480px){
+  .games-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .player-bar{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ VILLAGE BACKGROUND ══ -->
+<div id="village-bg">
+  <div id="layer-sky">
+    <div class="cloud c1">☁️</div>
+    <div class="cloud c2">⛅</div>
+    <div class="cloud c3">☁️</div>
+    <div class="cloud c4">☁️</div>
+    <div class="flyer f1">🦋</div>
+    <div class="flyer f2">🐦</div>
+    <div class="flyer f3">🦋</div>
+  </div>
+  <div id="layer-mid">
+    <div class="gokkola g1">🌿</div>
+    <div class="gokkola g2">🌴</div>
+    <div class="gokkola g3">🌿</div>
+    <div class="gokkola g4">🌿</div>
+    <div class="gokkola g5">🌴</div>
+    <div class="gokkola g6">🌿</div>
+    <div class="gokkola g7">🎋</div>
+    <div class="hut h1">🏡</div>
+    <div class="hut h2">🏠</div>
+    <div class="hut h3">⛪</div>
+  </div>
+  <div id="layer-fore">
+    <div class="ground"></div>
+    <div class="paddy"></div>
+    <div class="tree t1">🌴</div>
+    <div class="tree t2">🌳</div>
+    <div class="tree t3">🌴</div>
+    <div class="tree t4">🌳</div>
+    <div class="tree t5">🎋</div>
+    <div class="tree t6">🌲</div>
+  </div>
+</div>
+
+<!-- ══ HEADER ══ -->
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <div class="header-flags">🇱🇰 🌺 🇱🇰</div>
+    <h1 class="site-title">Virtual Avurudu Gama</h1>
+    <div class="site-sub">සිංහල අලුත් අවුරුදු 2025</div>
+    <div class="header-deco">🥁 🏺 🐘 🌺 🎋</div>
+  </div>
+</header>
+
+<!-- ══ PLAYER BAR ══ -->
+<div class="player-bar" id="player-bar">
+  <div class="pb-name" id="pb-name">Saman</div>
+  <div class="pb-score">🏆 <span id="pb-points">0</span> pts</div>
+  <div style="margin-top:4px;font-size:.65rem;color:rgba(255,255,255,.5)" id="pb-cat">Category</div>
+</div>
+
+<!-- ══ GAMES GRID ══ -->
+<main class="village-map">
+  <div class="map-title">🗺️ ගම් දෙස – Choose Your Game</div>
+  <div class="games-grid" id="games-grid">
+
+    <div class="game-card" onclick="openGame('kana')" style="animation-delay:.05s">
+      <span class="game-icon">🏺</span>
+      <div class="game-name">Kana Muttiya</div>
+      <div class="game-name-si">කන මූටිය</div>
+      <span class="game-tag">🎯 Aim</span>
+    </div>
+
+    <div class="game-card" onclick="openGame('kotta')" style="animation-delay:.1s">
+      <span class="game-icon">🤼</span>
+      <div class="game-name">Kotta Pora</div>
+      <div class="game-name-si">කොත්ත පොර</div>
+      <span class="game-tag">⚔️ Battle</span>
+    </div>
+
+    <div class="game-card" onclick="openGame('lissana')" style="animation-delay:.15s">
+      <span class="game-icon">🪵</span>
+      <div class="game-name">Lissana Gaha</div>
+      <div class="game-name-si">ලිස්සන ගහ</div>
+      <span class="game-tag">🧗 Climb</span>
+    </div>
+
+    <div class="game-card" onclick="openGame('aliya')" style="animation-delay:.2s">
+      <span class="game-icon">🐘</span>
+      <div class="game-name">Aliyata Asa</div>
+      <div class="game-name-si">අලියාට ඇස</div>
+      <span class="game-tag">👁️ Find</span>
+    </div>
+
+    <div class="game-card" onclick="openGame('banis')" style="animation-delay:.25s">
+      <span class="game-icon">🍞</span>
+      <div class="game-name">Banis Kema</div>
+      <div class="game-name-si">බනිස් කෑම</div>
+      <span class="game-tag">🍽️ Eat</span>
+    </div>
+
+    <div class="game-card" onclick="openGame('kamba')" style="animation-delay:.3s">
+      <span class="game-icon">🪢</span>
+      <div class="game-name">Kamba Adeema</div>
+      <div class="game-name-si">කඹ ඇදීම</div>
+      <span class="game-tag">💪 Tug</span>
+    </div>
+
+    <div class="game-card" onclick="openGame('raban')" style="animation-delay:.35s">
+      <span class="game-icon">🥁</span>
+      <div class="game-name">Raban Gahanawa</div>
+      <div class="game-name-si">රබාන් ගැහීම</div>
+      <span class="game-tag">🎵 Rhythm</span>
+    </div>
+
+    <div class="game-card" onclick="openGame('pancha')" style="animation-delay:.4s">
+      <span class="game-icon">🐚</span>
+      <div class="game-name">Pancha Keliya</div>
+      <div class="game-name-si">පංච කෙළිය</div>
+      <span class="game-tag">🎲 Luck</span>
+    </div>
+
+    <div class="game-card" onclick="openGame('quiz')" style="animation-delay:.45s">
+      <span class="game-icon">❓</span>
+      <div class="game-name">Avurudu Quiz</div>
+      <div class="game-name-si">අවුරුදු ප්‍රශ්නය</div>
+      <span class="game-tag">🧠 Knowledge</span>
+    </div>
+
+    <div class="game-card" onclick="openGame('onchilla')" style="animation-delay:.5s">
+      <span class="game-icon">🎡</span>
+      <div class="game-name">Onchilla Padima</div>
+      <div class="game-name-si">ඔංචිල්ල පැදීම</div>
+      <span class="game-tag">🌸 Ride</span>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  🌺 සිංහල අලුත් අවුරුද්ද 2025 &nbsp;·&nbsp; Virtual Avurudu Village<br/>
+  සුභ අලුත් අවුරුද්දක් වේවා! &nbsp;·&nbsp; Made with ❤️ for Sri Lanka
+</footer>
+
+<!-- ══ TOAST ZONE ══ -->
+<div id="toast-zone"></div>
+
+<!-- ══ SCORE FAB ══ -->
+<button class="scoreboard-fab" onclick="showLeader()" title="ලකුණු">🏆</button>
+
+<!-- ══ REGISTRATION MODAL ══ -->
+<div class="modal-overlay" id="reg-modal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <span class="modal-emoji">🌺</span>
+      <div class="modal-title">ගමට සාදරයෙන් පිළිගනිමු!</div>
+      <div class="modal-sub">Welcome to the Virtual Avurudu Village</div>
+    </div>
+    <div class="modal-body">
+      <div class="fg">
+        <label>ඔබගේ නම / Your Name</label>
+        <input type="text" id="inp-name" placeholder="e.g. Kamal Perera" autocomplete="name"/>
+      </div>
+      <div class="fg">
+        <label>ඔබ ගෙදර / Your Village District</label>
+        <div class="sel-wrap">
+          <select id="inp-district">
+            <option value="">— District eka select karanna —</option>
+            <option>Colombo</option><option>Kandy</option><option>Galle</option>
+            <option>Kurunegala</option><option>Anuradhapura</option><option>Matara</option>
+            <option>Ratnapura</option><option>Polonnaruwa</option><option>Jaffna</option>
+            <option>Trincomalee</option><option>Badulla</option><option>Kalutara</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg">
+        <label>ඔබේ ප්‍රියතම ක්‍රීඩාව / Favourite Game Type</label>
+        <div class="sel-wrap">
+          <select id="inp-fav">
+            <option value="">— Select —</option>
+            <option>Traditional Games (සම්ප්‍රදායික)</option>
+            <option>Strategy Games (උපාය)</option>
+            <option>Physical Games (ශාරීරික)</option>
+            <option>Knowledge Games (දැනුම)</option>
+          </select>
+        </div>
+      </div>
+      <button class="modal-btn" onclick="register()"><span>🎊 ගමට ඇතුල් වෙන්න – Enter Village</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GAME MODAL ══ -->
+<div class="modal-overlay hidden" id="game-modal">
+  <div class="modal-box">
+    <div class="game-modal-header">
+      <button class="gm-close" onclick="closeGame()">✕</button>
+      <span class="gm-icon" id="gm-icon">🏺</span>
+      <div class="gm-title" id="gm-title">Game</div>
+      <div class="gm-si" id="gm-si">සිංහල</div>
+    </div>
+    <div class="game-body" id="game-body">
+      <!-- dynamic content -->
+    </div>
+  </div>
+</div>
+
+<!-- ══ LEADERBOARD MODAL ══ -->
+<div class="modal-overlay hidden" id="leader-modal">
+  <div class="modal-box">
+    <div class="modal-top" style="background:linear-gradient(135deg,var(--green),#1a5c36)">
+      <span class="modal-emoji">🏆</span>
+      <div class="modal-title">ලකුණු පුවරුව</div>
+      <div class="modal-sub">Your Avurudu Score</div>
+    </div>
+    <div class="modal-body" id="leader-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+var player = {name:'',district:'',fav:''};
+var scores = {};  // {gameName: points}
+var totalPoints = 0;
+
+// ── RESTORE ──
+(function init(){
+  var s = localStorage.getItem('avurudu_player');
+  if(s){ try{ player = JSON.parse(s); }catch(e){} }
+  var sc = localStorage.getItem('avurudu_scores');
+  if(sc){ try{ scores = JSON.parse(sc); }catch(e){} }
+  totalPoints = Object.values(scores).reduce(function(a,b){return a+b},0);
+  if(player.name){
+    document.getElementById('reg-modal').classList.add('hidden');
+    showPlayerBar();
+  }
+  startToasts();
+  initParallax();
+})();
+
+// ═══════════════════════════════════════
+//  REGISTRATION
+// ═══════════════════════════════════════
+function register(){
+  var n = document.getElementById('inp-name').value.trim();
+  var d = document.getElementById('inp-district').value;
+  var f = document.getElementById('inp-fav').value;
+  if(!n){ alert('ඔබගේ නම ඇතුල් කරන්න!'); return; }
+  if(!d){ alert('District eka select karanna!'); return; }
+  if(!f){ alert('Favourite game select karanna!'); return; }
+  player = {name:n, district:d, fav:f};
+  localStorage.setItem('avurudu_player', JSON.stringify(player));
+  document.getElementById('reg-modal').classList.add('hidden');
+  showPlayerBar();
+  launchWelcomeConfetti();
+}
+
+function showPlayerBar(){
+  var pb = document.getElementById('player-bar');
+  pb.classList.add('show');
+  document.getElementById('pb-name').textContent = player.name;
+  document.getElementById('pb-points').textContent = totalPoints;
+  document.getElementById('pb-cat').textContent = player.district;
+}
+
+function addPoints(game, pts){
+  scores[game] = (scores[game]||0) + pts;
+  totalPoints += pts;
+  localStorage.setItem('avurudu_scores', JSON.stringify(scores));
+  document.getElementById('pb-points').textContent = totalPoints;
+}
+
+function launchWelcomeConfetti(){
+  var colors = ['#F5A623','#C0392B','#1A7A4A','#FFD166','#27AE60'];
+  confetti({particleCount:120,spread:80,startVelocity:45,origin:{y:.6},colors:colors,ticks:250});
+  setTimeout(function(){
+    confetti({particleCount:60,angle:60,spread:60,origin:{x:0,y:.7},colors:colors});
+  },400);
+  setTimeout(function(){
+    confetti({particleCount:60,angle:120,spread:60,origin:{x:1,y:.7},colors:colors});
+  },700);
+}
+
+// ═══════════════════════════════════════
+//  GAME ROUTER
+// ═══════════════════════════════════════
+var games = {
+  kana:   {icon:'🏺',title:'Kana Muttiya',si:'කන මූටිය'},
+  kotta:  {icon:'🤼',title:'Kotta Pora',  si:'කොත්ත පොර'},
+  lissana:{icon:'🪵',title:'Lissana Gaha',si:'ලිස්සන ගහ'},
+  aliya:  {icon:'🐘',title:'Aliyata Asa', si:'අලියාට ඇස'},
+  banis:  {icon:'🍞',title:'Banis Kema',  si:'බනිස් කෑම'},
+  kamba:  {icon:'🪢',title:'Kamba Adeema',si:'කඹ ඇදීම'},
+  raban:  {icon:'🥁',title:'Raban Gahanawa',si:'රබාන් ගැහීම'},
+  pancha: {icon:'🐚',title:'Pancha Keliya',si:'පංච කෙළිය'},
+  quiz:   {icon:'❓',title:'Avurudu Quiz', si:'අවුරුදු ප්‍රශ්නය'},
+  onchilla:{icon:'🎡',title:'Onchilla Padima',si:'ඔංචිල්ල පැදීම'}
+};
+var currentGame = null;
+
+function openGame(g){
+  if(!player.name){ alert('ගමට ඇතුල් වෙන්න!'); return; }
+  currentGame = g;
+  var gd = games[g];
+  document.getElementById('gm-icon').textContent = gd.icon;
+  document.getElementById('gm-title').textContent = gd.title;
+  document.getElementById('gm-si').textContent = gd.si;
+  document.getElementById('game-body').innerHTML = buildGame(g);
+  document.getElementById('game-modal').classList.remove('hidden');
+  afterBuildGame(g);
+}
+
+function closeGame(){
+  document.getElementById('game-modal').classList.add('hidden');
+  currentGame = null;
+}
+
+// ═══════════════════════════════════════
+//  GAME BUILDERS
+// ═══════════════════════════════════════
+function buildGame(g){
+  var builders = {
+    kana:    buildKana,
+    kotta:   buildKotta,
+    lissana: buildLissana,
+    aliya:   buildAliya,
+    banis:   buildBanis,
+    kamba:   buildKamba,
+    raban:   buildRaban,
+    pancha:  buildPancha,
+    quiz:    buildQuiz,
+    onchilla:buildOnchilla
+  };
+  return builders[g]();
+}
+
+// ─── KANA MUTTIYA ───
+var kanaHits=0, kanaMisses=0, kanaPotPos=0, kanaActive=false;
+function buildKana(){
+  kanaHits=0; kanaMisses=0; kanaPotPos=Math.floor(Math.random()*3); kanaActive=true;
+  return '<div class="game-desc">🎯 <strong>Kana Muttiya</strong> – Blindfolded, use the stick to hit the pot! Choose Left, Center, or Right.<br/><em>Hit 5 times to win 150 points!</em></div>'+
+  '<div class="score-row"><div class="score-box"><div class="sv" id="kana-hits">0</div><div class="sl">Hits 🎯</div></div><div class="score-box"><div class="sv" id="kana-miss">0</div><div class="sl">Misses ❌</div></div></div>'+
+  '<div class="kana-area">'+
+  '<div class="kana-pot blindfolded" id="kana-pot">🏺</div>'+
+  '<div class="hit-msg" id="hit-msg"></div>'+
+  '<div class="kana-controls">'+
+  '<button class="dir-btn" onclick="kanaHit(\'left\')">⬅️ Left</button>'+
+  '<button class="dir-btn" onclick="kanaHit(\'center\')">🎯 Center</button>'+
+  '<button class="dir-btn" onclick="kanaHit(\'right\')">➡️ Right</button>'+
+  '</div></div>';
+}
+var kanaDirs = ['left','center','right'];
+function kanaHit(dir){
+  if(!kanaActive) return;
+  var actual = kanaDirs[kanaPotPos];
+  var msg = document.getElementById('hit-msg');
+  var pot = document.getElementById('kana-pot');
+  if(dir === actual){
+    kanaHits++;
+    document.getElementById('kana-hits').textContent = kanaHits;
+    msg.textContent = '💥 Hit! Excellent! කළ!'; msg.style.color='var(--green)';
+    pot.style.animation='none';
+    setTimeout(function(){pot.style.animation='potSway 1s ease-in-out infinite'},300);
+    // Move pot
+    kanaPotPos = Math.floor(Math.random()*3);
+    if(kanaHits >= 5){
+      kanaActive=false;
+      addPoints('kana',150);
+      showGameResult(true,'🎉 කළ! You Won!','You hit the pot 5 times! +150 points awarded!');
+    }
+  } else {
+    kanaMisses++;
+    document.getElementById('kana-miss').textContent = kanaMisses;
+    msg.textContent = '💨 Missed! Try again!'; msg.style.color='var(--red2)';
+    if(kanaMisses >= 8){
+      kanaActive=false;
+      showGameResult(false,'😅 Oh No!','Too many misses! Try again next Avurudu!');
+    }
+  }
+}
+
+// ─── KOTTA PORA ───
+var kottaHP={p:100,e:100};
+function buildKotta(){
+  kottaHP={p:100,e:100};
+  return '<div class="game-desc">⚔️ <strong>Kotta Pora</strong> – Two players on a log, knock your opponent off! Click attack to fight.<br/><em>Reduce enemy HP to 0 to win 120 points!</em></div>'+
+  '<div class="kotta-area">'+
+  '<div class="pole-visual">🪵🪵🪵🪵🪵</div>'+
+  '<div style="display:flex;justify-content:space-around;align-items:center;gap:10px">'+
+  '<div>'+
+  '<div class="fighter" id="k-you" onclick="kottaAttack()">🧑</div>'+
+  '<div style="font-size:.7rem;font-weight:800;color:var(--brown2);text-align:center">YOU</div>'+
+  '</div>'+
+  '<div style="font-size:1.5rem">⚔️</div>'+
+  '<div>'+
+  '<div class="fighter" id="k-enemy">🧑</div>'+
+  '<div style="font-size:.7rem;font-weight:800;color:var(--brown2);text-align:center">ENEMY</div>'+
+  '</div></div>'+
+  '<div class="kotta-hp">'+
+  '<div class="hp-label">You</div>'+
+  '<div class="hp-bar-wrap"><div class="hp-bar" id="k-hp-p" style="width:100%;background:linear-gradient(90deg,var(--green2),var(--green))"></div></div>'+
+  '<div class="hp-label">Enemy</div>'+
+  '<div class="hp-bar-wrap"><div class="hp-bar" id="k-hp-e"></div></div>'+
+  '</div>'+
+  '<div style="text-align:center"><button class="dir-btn" onclick="kottaAttack()">💥 Attack!</button></div>'+
+  '<div class="hit-msg" id="k-msg" style="margin-top:8px"></div>'+
+  '</div>';
+}
+function kottaAttack(){
+  var dmg = Math.floor(Math.random()*25)+10;
+  var edm = Math.floor(Math.random()*20)+5;
+  kottaHP.e = Math.max(0, kottaHP.e - dmg);
+  kottaHP.p = Math.max(0, kottaHP.p - edm);
+  document.getElementById('k-hp-p').style.width = kottaHP.p + '%';
+  document.getElementById('k-hp-e').style.width = kottaHP.e + '%';
+  var msg = document.getElementById('k-msg');
+  msg.textContent = 'You dealt ' + dmg + ' dmg! Enemy hit back ' + edm + '!';
+  // Shake
+  var yftr = document.getElementById('k-you');
+  var eftr = document.getElementById('k-enemy');
+  yftr.classList.add('shake'); eftr.classList.add('shake');
+  setTimeout(function(){ yftr.classList.remove('shake'); eftr.classList.remove('shake'); },250);
+  if(kottaHP.e <= 0){ addPoints('kotta',120); showGameResult(true,'🏆 Victory!','You knocked the opponent off the pole! +120 points!'); }
+  else if(kottaHP.p <= 0){ showGameResult(false,'😵 You Fell!','You lost your balance! Practice more!'); }
+}
+
+// ─── LISSANA GAHA ───
+var lissanaPos=0, lissanaMax=10, lissanaClimbs=0;
+function buildLissana(){
+  lissanaPos=0; lissanaClimbs=0;
+  return '<div class="game-desc">🧗 <strong>Lissana Gaha</strong> – Climb the greased pole to grab the flag at the top!<br/><em>Reach the top in 10 clicks to win 100 points!</em></div>'+
+  '<div class="score-row"><div class="score-box"><div class="sv" id="l-pos">0</div><div class="sl">Height</div></div><div class="score-box"><div class="sv" id="l-slips">0</div><div class="sl">Slips 😅</div></div></div>'+
+  '<div class="lissana-area">'+
+  '<div style="display:flex;align-items:flex-end;justify-content:center;gap:0;position:relative;height:180px">'+
+  '<div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%)">'+
+  '<div style="width:20px;height:160px;background:repeating-linear-gradient(180deg,#8B4513 0,#8B4513 10px,#A0522D 10px,#A0522D 20px);border-radius:6px;margin:0 auto;box-shadow:2px 0 8px rgba(0,0,0,.3)"></div>'+
+  '</div>'+
+  '<div id="l-climber" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:2.2rem;transition:bottom .4s cubic-bezier(.34,1.3,.64,1);z-index:2">🧍</div>'+
+  '<div style="position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:2rem">🚩</div>'+
+  '</div>'+
+  '<div style="text-align:center;margin-top:8px">'+
+  '<button class="climb-btn" id="l-btn" onclick="lissanaClimb()">🤸 Climb!</button>'+
+  '</div>'+
+  '<div class="hit-msg" id="l-msg"></div>'+
+  '</div>';
+}
+function lissanaClimb(){
+  lissanaClimbs++;
+  var slip = Math.random() < 0.25;
+  var msg = document.getElementById('l-msg');
+  var slider = document.getElementById('l-climber');
+  if(slip){
+    lissanaPos = Math.max(0, lissanaPos - 1);
+    document.getElementById('l-slips').textContent = lissanaClimbs;
+    msg.textContent = '😅 Slipped! Try again!'; msg.style.color = 'var(--red2)';
+  } else {
+    lissanaPos++;
+    msg.textContent = '🤸 Good climb! Keep going!'; msg.style.color = 'var(--green)';
+  }
+  document.getElementById('l-pos').textContent = lissanaPos + '/10';
+  // Move climber
+  var pct = (lissanaPos / lissanaMax) * 150;
+  slider.style.bottom = pct + 'px';
+  if(lissanaPos >= lissanaMax){
+    slider.textContent = '🏆';
+    addPoints('lissana',100);
+    showGameResult(true,'🚩 Top Reached!','You grabbed the flag! Amazing climb! +100 points!');
+  }
+}
+
+// ─── ALIYATA ASA ───
+var aliyaCorrect = 0, aliyaOpts = ['👁️','🪬','🔵','⚫','🟤','💧'];
+var aliyaAnswer = '👁️';
+function buildAliya(){
+  aliyaCorrect=0;
+  return '<div class="game-desc">🐘 <strong>Aliyata Asa</strong> – Pin the correct eye on the elephant! Choose wisely!<br/><em>Get 3 correct to win 80 points!</em></div>'+
+  '<div class="score-row"><div class="score-box"><div class="sv" id="a-score">0</div><div class="sl">Correct</div></div><div class="score-box"><div class="sv">3</div><div class="sl">Target</div></div></div>'+
+  '<div class="aliya-area">'+
+  '<div class="elephant-wrap">'+
+  '<div class="elephant-big">🐘</div>'+
+  '</div>'+
+  '<div class="hit-msg" id="a-msg" style="margin:8px 0">👇 Which is the real eye?</div>'+
+  '<div class="eye-options" id="eye-opts"></div>'+
+  '</div>';
+}
+function afterBuildGame(g){
+  if(g==='aliya') buildAliyaOpts();
+}
+function buildAliyaOpts(){
+  var shuffled = aliyaOpts.slice().sort(function(){return Math.random()-.5});
+  var div = document.getElementById('eye-opts');
+  if(!div) return;
+  div.innerHTML = '';
+  shuffled.forEach(function(o){
+    var btn = document.createElement('button');
+    btn.className = 'eye-opt';
+    btn.textContent = o;
+    btn.onclick = function(){ aliyaPick(o, btn, shuffled); };
+    div.appendChild(btn);
+  });
+}
+function aliyaPick(choice, btn, opts){
+  var msg = document.getElementById('a-msg');
+  if(choice === aliyaAnswer){
+    btn.classList.add('correct');
+    aliyaCorrect++;
+    document.getElementById('a-score').textContent = aliyaCorrect;
+    msg.textContent = '✅ Correct! Beautiful eyes!'; msg.style.color='var(--green)';
+    if(aliyaCorrect >= 3){ addPoints('aliya',80); showGameResult(true,'👁️ Perfect!','You found the elephant\'s eye 3 times! +80 points!'); return; }
+    // reshuffle
+    setTimeout(function(){ buildAliyaOpts(); },700);
+  } else {
+    btn.classList.add('wrong');
+    msg.textContent = '❌ Wrong eye! Try again!'; msg.style.color='var(--red2)';
+    setTimeout(function(){ btn.classList.remove('wrong'); },500);
+  }
+}
+
+// ─── BANIS KEMA ───
+var banisBites=0, banisTarget=20;
+function buildBanis(){
+  banisBites=0;
+  return '<div class="game-desc">🍞 <strong>Banis Kema</strong> – Eat the hanging bun without using hands! Click the bun as fast as you can!<br/><em>Bite 20 times to finish and win 90 points!</em></div>'+
+  '<div class="score-row"><div class="score-box"><div class="sv" id="b-bites">0</div><div class="sl">Bites 🍞</div></div><div class="score-box"><div class="sv">20</div><div class="sl">Target</div></div></div>'+
+  '<div class="banis-area">'+
+  '<div class="banis-bun" id="b-bun" onclick="banisBite()">🍞</div>'+
+  '<div class="bite-bar"><div class="bite-fill" id="b-fill"></div></div>'+
+  '<div class="bite-count" id="b-count">0 / 20 bites</div>'+
+  '</div>';
+}
+function banisBite(){
+  banisBites++;
+  var pct = (banisBites/banisTarget)*100;
+  document.getElementById('b-bites').textContent = banisBites;
+  document.getElementById('b-fill').style.width = pct + '%';
+  document.getElementById('b-count').textContent = banisBites + ' / 20 bites';
+  var bun = document.getElementById('b-bun');
+  var buns = ['🍞','🥐','🍞','😋'];
+  bun.textContent = banisBites >= banisTarget ? '✅' : buns[banisBites % buns.length];
+  if(banisBites >= banisTarget){
+    addPoints('banis',90);
+    showGameResult(true,'😋 Delicious!','You finished the bun! නොකාම කා! +90 points!');
+  }
+}
+
+// ─── KAMBA ADEEMA ───
+var kambaPos=50, kambaRound=0;
+function buildKamba(){
+  kambaPos=50; kambaRound=0;
+  return '<div class="game-desc">💪 <strong>Kamba Adeema</strong> – Tug of War! Pull the rope to your side. Click PULL rapidly!<br/><em>Pull 3 rounds to win 110 points!</em></div>'+
+  '<div class="score-row"><div class="score-box"><div class="sv" id="km-you">0</div><div class="sl">Your Wins</div></div><div class="score-box"><div class="sv" id="km-enemy">0</div><div class="sl">Enemy Wins</div></div></div>'+
+  '<div class="kamba-area">'+
+  '<div style="position:relative;background:#E8D5B0;border-radius:12px;height:30px;margin:10px 0;overflow:hidden;border:2px solid #8B4513">'+
+  '<div id="km-bar" style="position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(90deg,var(--green),var(--green2));transition:width .2s ease"></div>'+
+  '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#2c1810;z-index:1">← YOUR SIDE &nbsp;|&nbsp; ENEMY SIDE →</div>'+
+  '</div>'+
+  '<div class="rope-visual" id="k-rope">🪢🪢🪢🪢🟥🪢🪢🪢🪢</div>'+
+  '<div style="text-align:center;margin-top:8px"><button class="pull-btn" onclick="kambaPull()">💪 PULL!</button></div>'+
+  '<div class="hit-msg" id="km-msg"></div>'+
+  '</div>';
+}
+var kambaEnemyScore=0, kambaYouScore=0;
+function kambaPull(){
+  kambaPos -= (Math.random()*12+8);
+  kambaPos += (Math.random()*8+4); // enemy pull back
+  kambaPos = Math.max(0, Math.min(100, kambaPos));
+  document.getElementById('km-bar').style.width = kambaPos + '%';
+  var msg = document.getElementById('km-msg');
+  if(kambaPos <= 20){
+    kambaYouScore++;
+    document.getElementById('km-you').textContent = kambaYouScore;
+    kambaPos = 50;
+    msg.textContent = '🎉 Round won! Pull again!'; msg.style.color='var(--green)';
+    document.getElementById('km-bar').style.width = '50%';
+    if(kambaYouScore >= 3){ addPoints('kamba',110); showGameResult(true,'💪 Champion!','You won the Tug of War! +110 points!'); }
+  } else if(kambaPos >= 80){
+    kambaEnemyScore++;
+    document.getElementById('km-enemy').textContent = kambaEnemyScore;
+    kambaPos = 50;
+    msg.textContent = '😮 Enemy won this round!'; msg.style.color='var(--red2)';
+    document.getElementById('km-bar').style.width = '50%';
+    if(kambaEnemyScore >= 3){ showGameResult(false,'😔 You Lost!','The enemy was stronger! Try again!'); }
+  } else {
+    msg.textContent = '💪 Keep pulling! ' + Math.round(100-kambaPos) + '% to go!';
+    msg.style.color='var(--brown2)';
+  }
+}
+
+// ─── RABAN ───
+var rabanBeats=0, rabanTarget=30, rabanNotes=['🎵','🎶','♪','♫','🎼'];
+function buildRaban(){
+  rabanBeats=0;
+  return '<div class="game-desc">🥁 <strong>Raban Gahanawa</strong> – Beat the Rabaana drum as fast as you can!<br/><em>Beat 30 times to complete the rhythm and win 70 points!</em></div>'+
+  '<div class="score-row"><div class="score-box"><div class="sv" id="r-beats">0</div><div class="sl">Beats 🥁</div></div><div class="score-box"><div class="sv">30</div><div class="sl">Target</div></div></div>'+
+  '<div class="raban-area">'+
+  '<div class="raban-drum" id="r-drum" onclick="rabanBeat()">🥁</div>'+
+  '<div class="beat-visual" id="r-notes"></div>'+
+  '<div class="bite-bar"><div class="bite-fill" id="r-fill" style="background:linear-gradient(90deg,var(--red2),var(--red))"></div></div>'+
+  '<div class="beat-pattern" id="r-pattern">. . . . .</div>'+
+  '</div>';
+}
+function rabanBeat(){
+  rabanBeats++;
+  var pct = (rabanBeats/rabanTarget)*100;
+  document.getElementById('r-beats').textContent = rabanBeats;
+  document.getElementById('r-fill').style.width = pct + '%';
+  // Floating note
+  var note = document.createElement('span');
+  note.className = 'beat-note';
+  note.textContent = rabanNotes[Math.floor(Math.random()*rabanNotes.length)];
+  var nDiv = document.getElementById('r-notes');
+  nDiv.appendChild(note);
+  setTimeout(function(){ if(note.parentNode) note.parentNode.removeChild(note); }, 900);
+  // Pattern
+  var dots = Array(Math.min(rabanBeats,10)).fill('●').join(' ');
+  document.getElementById('r-pattern').textContent = dots;
+  // Drum animation
+  var drum = document.getElementById('r-drum');
+  drum.style.transform = 'scale(0.88) rotate(-5deg)';
+  setTimeout(function(){ drum.style.transform = 'scale(1) rotate(0deg)'; drum.style.transition='transform .1s'; },100);
+  if(rabanBeats >= rabanTarget){
+    addPoints('raban',70);
+    showGameResult(true,'🎵 Beautiful!','Your rhythm was perfect! +70 points!');
+  }
+}
+
+// ─── PANCHA ───
+var panchaShells = ['🐚','🐚','🐚','🐚','🐚','🐚'];
+var panchaScore=0, panchaRound=0;
+function buildPancha(){
+  panchaScore=0; panchaRound=0;
+  return '<div class="game-desc">🎲 <strong>Pancha Keliya</strong> – Roll the cowrie shells! Land 6 white-side-up (🐚) to win!<br/><em>Get a lucky roll to win 130 points!</em></div>'+
+  '<div class="score-row"><div class="score-box"><div class="sv" id="pc-rolls">0</div><div class="sl">Rolls</div></div><div class="score-box"><div class="sv" id="pc-best">0</div><div class="sl">Best Roll</div></div></div>'+
+  '<div class="pancha-area">'+
+  '<div class="pancha-board">'+
+  '<div class="pancha-grid" id="pc-grid">'+
+  ''.replace(/()/g,'')+
+  [0,1,2,3,4,5].map(function(i){ return '<div class="p-cell" id="pc-'+i+'">🐚</div>'; }).join('')+
+  '</div>'+
+  '<button class="pancha-roll" onclick="panchaRoll()">🎲 Roll Shells!</button>'+
+  '</div>'+
+  '<div class="hit-msg" id="pc-msg"></div>'+
+  '</div>';
+}
+function panchaRoll(){
+  panchaRound++;
+  document.getElementById('pc-rolls').textContent = panchaRound;
+  var count=0;
+  for(var i=0;i<6;i++){
+    var white = Math.random()>.45;
+    if(white) count++;
+    var cell = document.getElementById('pc-'+i);
+    cell.textContent = white ? '🐚' : '⚫';
+    cell.className = 'p-cell' + (white?' active':'');
+  }
+  var best = parseInt(document.getElementById('pc-best').textContent)||0;
+  if(count > best) document.getElementById('pc-best').textContent = count;
+  var msg = document.getElementById('pc-msg');
+  var pts = [0,10,20,40,60,90,130];
+  if(count===6){
+    addPoints('pancha',130);
+    showGameResult(true,'🎊 Pancha!','All 6 shells landed! Perfect roll! +130 points!');
+  } else {
+    msg.textContent = count + ' shells – ' + ['Better luck!','Not bad!','Getting there!','So close!','Almost!','One more!'][count] + ' ('+pts[count]+' pts)';
+    msg.style.color = count >= 4 ? 'var(--green)' : 'var(--brown2)';
+    if(count>0) addPoints('pancha', Math.floor(pts[count]/2));
+  }
+}
+
+// ─── QUIZ ───
+var quizQuestions = [
+  {q:'Avurudu Chaand (New Year) in Sri Lanka is on which date?', opts:['April 13/14','January 1','May 1','December 25'], ans:0},
+  {q:'What is the Sinhala word for the traditional clay pot used in Kana Muttiya?', opts:['Muttiya','Raban','Kamba','Onchilla'], ans:0},
+  {q:'Which Avurudu game involves climbing a greased pole?', opts:['Lissana Gaha','Kotta Pora','Kamba Adeema','Pancha Keliya'], ans:0},
+  {q:'What flower is traditionally associated with Sinhala New Year decorations?', opts:['Erabadu (Coral Tree)','Rose','Lotus','Orchid'], ans:0},
+  {q:'The traditional Avurudu drum is called?', opts:['Rabaana','Tabla','Drum Kit','Bongo'], ans:0},
+  {q:'What does "Subha Aluth Avuruddak Wewa" mean?', opts:['Happy New Year','Good Morning','Welcome Home','Best Wishes'], ans:0},
+  {q:'In which month is Sinhala & Tamil New Year celebrated?', opts:['April','March','May','February'], ans:0},
+  {q:'What is traditionally cooked first in the Avurudu kitchen?', opts:['Kiribath (Milk Rice)','Curry','Hoppers','String Hoppers'], ans:0},
+];
+var quizIdx=0, quizScore=0, quizAnswered=false;
+function buildQuiz(){
+  quizIdx=Math.floor(Math.random()*quizQuestions.length);
+  quizScore=0; quizAnswered=false;
+  return renderQuizQuestion();
+}
+function renderQuizQuestion(){
+  var q = quizQuestions[quizIdx % quizQuestions.length];
+  quizAnswered = false;
+  return '<div class="quiz-area">'+
+  '<div class="game-desc" style="margin-bottom:12px">🧠 <strong>Avurudu Quiz</strong> – Answer correctly to earn 60 points per question!</div>'+
+  '<div class="score-row"><div class="score-box"><div class="sv" id="qz-score">'+quizScore+'</div><div class="sl">Score</div></div><div class="score-box"><div class="sv">'+(quizIdx+1)+'</div><div class="sl">Question</div></div></div>'+
+  '<div class="quiz-q">'+q.q+'</div>'+
+  '<div class="quiz-opts">'+
+  q.opts.map(function(o,i){
+    return '<button class="quiz-opt" id="qo-'+i+'" onclick="quizPick('+i+')">'+String.fromCharCode(65+i)+') '+o+'</button>';
+  }).join('')+
+  '</div>'+
+  '<button class="quiz-next hidden" id="quiz-next-btn" onclick="nextQuizQ()">Next Question →</button>'+
+  '</div>';
+}
+function quizPick(i){
+  if(quizAnswered) return;
+  quizAnswered=true;
+  var q = quizQuestions[quizIdx % quizQuestions.length];
+  var correct = (i === q.ans);
+  document.getElementById('qo-'+i).classList.add(correct?'correct':'wrong');
+  document.getElementById('qo-'+q.ans).classList.add('correct');
+  if(correct){
+    quizScore += 60;
+    addPoints('quiz',60);
+    if(quizScore >= 180){ showGameResult(true,'🧠 Quiz Master!','3 correct answers! Knowledge champion! +'+quizScore+' pts!'); return; }
+  }
+  document.getElementById('qz-score').textContent = quizScore;
+  document.getElementById('quiz-next-btn').classList.remove('hidden');
+}
+function nextQuizQ(){
+  quizIdx++;
+  document.getElementById('game-body').innerHTML = renderQuizQuestion();
+}
+
+// ─── ONCHILLA ───
+var onchillaSwings=0;
+function buildOnchilla(){
+  onchillaSwings=0;
+  return '<div class="game-desc">🎡 <strong>Onchilla Padima</strong> – Ride the swing to the highest point! Click Swing in rhythm!<br/><em>Reach 10 swings to win 85 points!</em></div>'+
+  '<div class="score-row"><div class="score-box"><div class="sv" id="oc-swings">0</div><div class="sl">Swings 🎡</div></div><div class="score-box"><div class="sv">10</div><div class="sl">Target</div></div></div>'+
+  '<div class="onchilla-area">'+
+  '<div style="display:flex;justify-content:center;margin:10px 0">'+
+  '<div class="swing-wrap" id="sw-wrap">'+
+  '<div class="swing-rope-l"></div>'+
+  '<div class="swing-rope-r"></div>'+
+  '<div class="swing-seat"><div class="swinger" id="sw-person">👧</div></div>'+
+  '</div>'+
+  '</div>'+
+  '<div style="text-align:center">'+
+  '<div style="font-size:.78rem;color:var(--brown2);font-weight:700;margin-bottom:8px">🌸 Decorated with flowers 🌸</div>'+
+  '<button class="swing-btn" onclick="onchillaSwing()">🎡 Swing!</button>'+
+  '</div>'+
+  '<div class="hit-msg" id="oc-msg"></div>'+
+  '</div>';
+}
+var onchillaPeople = ['👧','👦','👩','🧕','👨'];
+function onchillaSwing(){
+  onchillaSwings++;
+  document.getElementById('oc-swings').textContent = onchillaSwings;
+  var swingers = ['🌸','⭐','✨','🌺','🎉'];
+  var person = document.getElementById('sw-person');
+  person.textContent = onchillaPeople[onchillaSwings % onchillaPeople.length];
+  var msg = document.getElementById('oc-msg');
+  var msgs = ['🌸 Wheee!','⭐ Higher!','✨ Beautiful!','🌺 Graceful!','🎉 Amazing!'];
+  msg.textContent = msgs[onchillaSwings % msgs.length];
+  msg.style.color = 'var(--green)';
+  if(onchillaSwings >= 10){
+    addPoints('onchilla',85);
+    showGameResult(true,'🌺 Graceful!','You rode the swing beautifully! +85 points!');
+  }
+}
+
+// ═══════════════════════════════════════
+//  GAME RESULT DISPLAY
+// ═══════════════════════════════════════
+function showGameResult(win, title, msg){
+  var html = '<div class="game-result">'+
+  '<div class="result-icon">'+(win?'🏆':'😅')+'</div>'+
+  '<div class="result-title '+(win?'win':'lose')+'">'+title+'</div>'+
+  '<div class="result-msg">'+msg+'</div>'+
+  '<div class="result-msg" style="color:var(--gold);font-weight:800;margin-bottom:14px">Total Points: '+totalPoints+' 🌟</div>'+
+  '<button class="play-again" onclick="closeGame()">🏠 Back to Village</button>'+
+  '</div>';
+  document.getElementById('game-body').innerHTML = html;
+  if(win){
+    confetti({particleCount:80,spread:70,origin:{y:.7},colors:['#F5A623','#C0392B','#1A7A4A','#FFD166']});
+  }
+}
+
+// ═══════════════════════════════════════
+//  LEADERBOARD
+// ═══════════════════════════════════════
+function showLeader(){
+  var body = document.getElementById('leader-body');
+  var gameNames = {
+    kana:'Kana Muttiya 🏺',kotta:'Kotta Pora 🤼',
+    lissana:'Lissana Gaha 🪵',aliya:'Aliyata Asa 🐘',
+    banis:'Banis Kema 🍞',kamba:'Kamba Adeema 🪢',
+    raban:'Raban 🥁',pancha:'Pancha Keliya 🐚',
+    quiz:'Avurudu Quiz ❓',onchilla:'Onchilla 🎡'
+  };
+  var rows = Object.entries(gameNames).map(function(entry){
+    var k=entry[0], name=entry[1];
+    var pts = scores[k]||0;
+    return '<div class="sr-row" style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.08)">'+
+    '<span style="font-size:.82rem;color:#555">'+name+'</span>'+
+    '<span style="font-weight:800;color:'+(pts>0?'var(--green)':'var(--muted)')+'">'+pts+' pts</span>'+
+    '</div>';
+  }).join('');
+  body.innerHTML =
+    '<div style="text-align:center;margin-bottom:16px">'+
+    '<div style="font-family:Yatra One,cursive;font-size:1.3rem;color:var(--green)">'+player.name+'</div>'+
+    '<div style="font-size:.8rem;color:#888">'+player.district+'</div>'+
+    '</div>'+
+    rows+
+    '<div style="background:linear-gradient(135deg,var(--gold3),#fff3cd);border-radius:14px;padding:14px;text-align:center;margin-top:14px">'+
+    '<div style="font-family:Yatra One,cursive;font-size:1.6rem;color:var(--gold)">'+totalPoints+'</div>'+
+    '<div style="font-size:.75rem;font-weight:800;color:var(--brown2);text-transform:uppercase;letter-spacing:.5px">Total Avurudu Points</div>'+
+    '</div>'+
+    '<button class="modal-btn mt12" onclick="document.getElementById(\'leader-modal\').classList.add(\'hidden\')"><span>🏠 Back to Village</span></button>';
+  document.getElementById('leader-modal').classList.remove('hidden');
+}
+
+// ═══════════════════════════════════════
+//  TOAST NOTIFICATIONS
+// ═══════════════════════════════════════
+var sinhalaNames = ['Kamal','Nimal','Saman','Kumari','Malini','Sunil','Priya','Ruwan','Dilani','Ashan','Thilini','Chamari','Hasitha','Nadeesha','Chaminda','Dilshan','Buddhika'];
+var locations = ['Colombo','Kandy','Galle','Kurunegala','Anuradhapura','Matara','Badulla','Ratnapura','Jaffna','Kalutara','Negombo','Ampara'];
+var gameWins  = ['Kana Muttiya 🏺','Kotta Pora 🤼','Lissana Gaha 🪵','Pancha Keliya 🐚','Raban 🥁','Avurudu Quiz ❓'];
+
+function makeActivityToast(){
+  var name = sinhalaNames[Math.floor(Math.random()*sinhalaNames.length)];
+  var loc  = locations[Math.floor(Math.random()*locations.length)];
+  var game = gameWins[Math.floor(Math.random()*gameWins.length)];
+  var pts  = [50,70,80,90,100,110,120,130][Math.floor(Math.random()*8)];
+  var msgs = [
+    '<span class="t-num">'+name+'</span> from '+loc+' won <b>'+game+'</b>! +'+pts+' pts 🎉',
+    '<span class="t-num">'+name+'</span> ('+loc+') just completed <b>'+game+'</b>!',
+    'New winner! <span class="t-num">'+name+'</span> from '+loc+' scored '+pts+' pts in '+game+' 🏆',
+  ];
+  return msgs[Math.floor(Math.random()*msgs.length)];
+}
+
+function showToast(html){
+  var zone = document.getElementById('toast-zone');
+  var el = document.createElement('div');
+  el.className='toast';
+  el.innerHTML='<div class="t-dot"></div><span class="t-ico">🎊</span><div class="t-txt">'+html+'</div>';
+  zone.appendChild(el);
+  setTimeout(function(){ el.classList.add('out'); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },350); }, 4500);
+}
+
+function startToasts(){
+  setTimeout(function(){ showToast(makeActivityToast()); }, 3000);
+  function next(){
+    var d = 6000 + Math.random()*4000;
+    setTimeout(function(){ showToast(makeActivityToast()); next(); }, d);
+  }
+  next();
+}
+
+// ═══════════════════════════════════════
+//  PARALLAX
+// ═══════════════════════════════════════
+function initParallax(){
+  document.addEventListener('mousemove',function(e){
+    var cx = window.innerWidth/2, cy = window.innerHeight/2;
+    var dx = (e.clientX - cx)/cx, dy = (e.clientY - cy)/cy;
+    document.getElementById('layer-sky').style.transform='translate('+(dx*-12)+'px,'+(dy*-8)+'px)';
+    document.getElementById('layer-mid').style.transform='translate('+(dx*-6)+'px,'+(dy*-4)+'px)';
+    document.getElementById('layer-fore').style.transform='translate('+(dx*-2)+'px,'+(dy*-1)+'px)';
+  });
+  // Touch parallax for mobile
+  document.addEventListener('touchmove',function(e){
+    var t = e.touches[0];
+    var cx = window.innerWidth/2, cy = window.innerHeight/2;
+    var dx = (t.clientX-cx)/cx, dy = (t.clientY-cy)/cy;
+    document.getElementById('layer-sky').style.transform='translate('+(dx*-8)+'px,'+(dy*-5)+'px)';
+    document.getElementById('layer-mid').style.transform='translate('+(dx*-4)+'px,'+(dy*-2)+'px)';
+  },{passive:true});
+}
+</script>
+</body>
+</html>
